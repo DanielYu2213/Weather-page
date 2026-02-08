@@ -1,0 +1,78 @@
+<html>
+<head>
+    <title>My WeatherForecast</title>
+    <style>
+        body {
+            background-color: #ffffff; 
+            display: flex;
+            justify-content: center; /* horizontal center */
+            align-items: center;     /* vertical center */
+            height: 100vh;           /* full viewport height */
+            flex-direction: column;  /* stack objects vertically */
+            font-family: Arial, sans-serif;
+           
+        }
+        
+        input, button {
+            padding: 8px 12px;
+            margin: 5px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Select a City</h1>
+    <input type="text" id="cityInput" placeholder="Enter city" />
+    <button onclick="getForecast()">Get Forecast!</button>
+
+    <p id="result"></p>
+</body>
+
+<script>
+    function getForecast() {
+        const city = document.getElementById("cityInput").value;
+        const resultDiv = document.getElementById("result");
+
+        if (!city) {
+            resultDiv.innerText = "Please enter a city.";
+            return;
+        }
+
+        fetch(`/forecast?city=${city}`)
+            .then(response => response.json())
+            .then(data => {
+                resultDiv.innerHTML = ""; // clear old results
+
+                if (data.error) {
+                    resultDiv.innerText = data.error;
+                    return;
+                }
+
+                const title = document.createElement("h2");
+                title.innerText = `Today's weather in ${data.city}`;
+                resultDiv.appendChild(title);
+
+                data.forecast.forEach(hour => {
+                    const p = document.createElement("p");
+                    p.innerText = `${hour.date} ${hour.day} ${hour.time} → ${hour.temp}°C, ${hour.description}`;
+                    resultDiv.appendChild(p);
+                });
+
+                if (data.avg_temp != null) { 
+                    if (data.avg_temp < 27) {
+                        document.body.style.backgroundColor = "#4da6ff";
+                    } else if (data.avg_temp >= 27) {
+                        document.body.style.backgroundColor = "#ff9933";
+                    }
+                }
+            })
+            .catch(err => {
+                resultDiv.innerText = "Error fetching data.";
+                console.error(err);
+            });
+    }
+</script>
+
+
+</html>
